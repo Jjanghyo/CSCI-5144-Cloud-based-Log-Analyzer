@@ -78,6 +78,7 @@ def upload_to_s3(file_path, filename):
 
     if not bucket_name:
         logger.error("S3_BUCKET environment variable is not set")
+        raise
 
     s3 = boto3.client("s3", region_name=region)
 
