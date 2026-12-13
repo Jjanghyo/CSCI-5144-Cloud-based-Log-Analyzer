@@ -13,14 +13,12 @@ def parse_timestamp(value):
     except ValueError:
         return None
 
-
 def extract_ip(message):
     for field in ["rhost=", "from "]:
         if field in message:
             value = message.split(field, 1)[1].split()[0]
             return value.rstrip(":,")
     return None
-
 
 def extract_username(message):
     patterns = [
@@ -38,7 +36,6 @@ def extract_username(message):
                 return value
 
     return None
-
 
 def classify_event(message):
     msg = message.lower()
@@ -77,7 +74,6 @@ def classify_event(message):
         return "pam_event", "unknown"
 
     return "ssh_other", "unknown"
-
 
 def parse_line(line):
     parts = line.strip().split()
@@ -125,7 +121,6 @@ def parse_line(line):
         "raw_message": message
     }
 
-
 def main():
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
@@ -150,7 +145,6 @@ def main():
     print(f"Converted: {converted}")
     print(f"Unparsed: {unparsed}")
     print(f"Output: {OUTPUT_FILE}")
-
 
 if __name__ == "__main__":
     main()
