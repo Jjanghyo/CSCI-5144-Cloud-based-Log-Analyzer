@@ -5,7 +5,7 @@ from pathlib import Path
 
 load_dotenv()
 
-file_path = Path("./data/server-01.jsonl")
+file_path = Path("./output/OpenSSH_2k.jsonl")
 logging.basicConfig(
     level=logging.INFO,
     handlers=[
@@ -49,7 +49,7 @@ def validate_log(log):
     if "username" not in log or not "status" in log:
         return False, "Missing required fields"
 
-    if log["status"] not in {"success", "failure"}:
+    if log["status"] not in {"success", "failure", "unknown"}:
         return False, "Invalid status"
 
     if "timestamp" not in log:
@@ -104,15 +104,19 @@ if __name__ == "__main__":
     invalids = 0
 
     for input_path in sorted(data.glob("*.jsonl")):
-        file_path = input_path
+        if not input_path.exists():
+            logger.warning("File not found: %s", input_path)
+            continue
+
         output_path = output_dir / input_path.name
-        valid_count, invalid_count = write_logs(file_path, output_path)
+        valid_count, invalid_count = write_logs(input_path, output_path)
+
         valids += valid_count
         invalids += invalid_count
 
         if valid_count > 0:
-            upload_to_s3(output_path, file_path.name)
+            upload_to_s3(output_path, input_path.name)
         else:
-            logger.info("No valid logs to upload for %s.", file_path.name)
+            logger.info("No valid logs to upload for %s.", input_path.name)
 
     logger.info("Total valid logs: %d, Total invalid logs: %d", valids, invalids)
