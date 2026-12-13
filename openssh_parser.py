@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 INPUT_FILE = Path("data/OpenSSH_2k.log")
-OUTPUT_FILE = Path("output/OpenSSH_2k.jsonl")
+OUTPUT_FILE = Path("data/OpenSSH_2k.jsonl")
 
 def parse_timestamp(value):
     try:
@@ -17,15 +17,22 @@ def extract_ip(message):
     for field in ["rhost=", "from "]:
         if field in message:
             value = message.split(field, 1)[1].split()[0]
-            return value.rstrip(":,")
+            value = value.rstrip(":,")
+
+            try:
+                import ipaddress
+                ipaddress.ip_address(value)
+                return value
+            except ValueError:
+                return None
+
     return None
 
 def extract_username(message):
     patterns = [
         "invalid user ",
         "for invalid user ",
-        "for ",
-        "user="
+        "for "
     ]
 
     for pattern in patterns:
@@ -34,6 +41,12 @@ def extract_username(message):
             value = value.rstrip(",:;")
             if value and value.lower() not in ["unknown", "none"]:
                 return value
+
+    for field in ["user="]:
+        for token in message.split():
+            if token.startswith(field):
+                value = token[len(field):].rstrip(",:;")
+                return value if value else None
 
     return None
 

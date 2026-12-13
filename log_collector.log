@@ -1516,3 +1516,50 @@ INFO:__main__:Successfully finished: valid: 2000, invalid: 0
 INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
 INFO:__main__:Successfully uploaded to S3: raw-logs/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
 INFO:__main__:Total valid logs: 2000, Total invalid logs: 0
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+INFO:__main__:Successfully finished: valid: 1993, invalid: 7
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+INFO:__main__:Successfully finished: valid: 1993, invalid: 7
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+INFO:__main__:Successfully uploaded to S3: quarantine/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+INFO:__main__:Successfully finished: valid: 1993, invalid: 7
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+INFO:__main__:Successfully uploaded to S3: quarantine/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+INFO:__main__:Successfully uploaded to S3: raw-logs/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+INFO:__main__:Total valid logs: 1993, Total invalid logs: 7
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+WARNING:__main__:Invalid log: Invalid IP address
+INFO:__main__:Successfully finished: valid: 1993, invalid: 7
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+INFO:__main__:Successfully uploaded to S3: quarantine/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+INFO:__main__:Successfully uploaded to S3: raw-logs/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+INFO:__main__:Total valid logs: 1993, Total invalid logs: 7
+INFO:__main__:Successfully finished: valid: 2000, invalid: 0
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+INFO:__main__:Successfully uploaded to S3: raw-logs/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
+INFO:__main__:Total valid logs: 2000, Total invalid logs: 0
