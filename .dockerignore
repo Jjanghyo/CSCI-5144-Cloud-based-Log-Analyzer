@@ -1,0 +1,11 @@
+.git
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+data/public/
+output/
+lsa_runs/
+*.log

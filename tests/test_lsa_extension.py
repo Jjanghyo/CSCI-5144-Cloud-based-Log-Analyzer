@@ -35,4 +35,73 @@ class ExtensionTests(unittest.TestCase):
         rules=load_rules();rules['brute_force']['window_seconds']=60;self.assertEqual(detect(rows,rules)[0],[])
     def test_labels(self):
         rows,labels,_=scenarios();self.assertTrue(all('is_threat' not in r for r in rows));m=eval_metrics(detect(rows)[0],labels);self.assertEqual(sum(m[k] for k in ('tp','tn','fp','fn')),len(labels))
+    def make_event(self, seconds, ip, username, status="failure"):
+        from datetime import datetime, timezone, timedelta
+
+        base = datetime(
+            2026, 1, 1,
+            tzinfo=timezone.utc
+        )
+        return {
+            "timestamp": (
+                base + timedelta(seconds=seconds)
+            ).isoformat(),
+
+            "source": "test-server",
+            "source_ip": ip,
+            "username": username,
+            "status": status,
+            "event_type": "login_" + status
+        }
+    def test_password_spraying(self):
+        rows = [
+            self.make_event(
+                i,
+                "192.0.2.1",
+                f"user{i}"
+            )
+            for i in range(5)
+        ]
+        alerts, _ = detect(rows)
+        self.assertIn(
+            "password_spraying",
+            [a["threat_type"] for a in alerts]
+        )
+    def test_distributed_attack(self):
+        rows = [
+            self.make_event(
+                i,
+                f"192.0.2.{i + 1}",
+                "admin"
+            )
+            for i in range(5)
+        ]
+        alerts, _ = detect(rows)
+        self.assertIn(
+            "distributed_attack",
+            [a["threat_type"] for a in alerts]
+        )
+    def test_success_after_failures(self):
+        rows = [
+            self.make_event(
+                i,
+                "192.0.2.1",
+                "admin"
+            )
+            for i in range(3)
+        ]
+        rows.append(
+            self.make_event(
+                4,
+                "192.0.2.1",
+                "admin",
+                "success"
+            )
+        )
+        alerts, _ = detect(rows)
+        self.assertIn(
+            "success_after_failures",
+            [a["threat_type"] for a in alerts]
+        )
+        
 if __name__=='__main__':unittest.main()

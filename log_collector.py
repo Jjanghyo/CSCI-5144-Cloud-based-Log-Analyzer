@@ -51,22 +51,53 @@ def write_logs(read_path, write_path, quarantine_path):
 
         logger.info("Successfully finished: valid: %d, invalid: %d", valid_count, invalid_count)
         return valid_count, invalid_count
-
 def validate_log(log):
+    def validate_text(value, max_length=500):
+        if not isinstance(value, str):
+            return False
+
+        if not value.strip():
+            return False
+
+        if len(value) > max_length:
+            return False
+
+        if any(ord(c) < 32 and c not in "\t" for c in value):
+            return False
+
+        return True
     if not isinstance(log, dict):
         return False, "Record must be a JSON object"
+
+    if not validate_text(log.get("username"), 100):
+        return False, "Invalid username"
+
+    if not validate_text(log.get("source"), 100):
+        return False, "Invalid source"
+
+    if not validate_text(log.get("event_type"), 100):
+        return False, "Invalid event_type"
 
     if "username" not in log or "status" not in log:
         return False, "Missing required fields"
 
-    if log["status"] not in {"success", "failure", "unknown"}:
+    status = log.get("status")
+    if not isinstance(status, str):
+        return False, "Invalid status"
+
+    if status not in {"success", "failure", "unknown"}:
         return False, "Invalid status"
 
     if not isinstance(log.get("timestamp"), str):
         return False, "Invalid timestamp"
 
     try:
-        datetime.fromisoformat(log["timestamp"].replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(
+            log["timestamp"].replace("Z", "+00:00")
+        )
+
+        if dt.tzinfo is None:
+            return False, "Timezone information is required"
     except ValueError:
         return False, "Invalid timestamp format"
 
@@ -75,10 +106,11 @@ def validate_log(log):
 
     if log["source_ip"] is not None:
         import ipaddress
-
+        if not isinstance(log["source_ip"], str):
+            return False, "Invalid IP address"
         try:
             ipaddress.ip_address(log["source_ip"])
-        except ValueError:
+        except (ValueError, TypeError):
             return False, "Invalid IP address"
 
     if "event_type" not in log:

@@ -1,6 +1,6 @@
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 INPUT_FILE = Path("data/OpenSSH_2k.log")
@@ -8,7 +8,11 @@ OUTPUT_FILE = Path("data/OpenSSH_2k.jsonl")
 
 def parse_timestamp(value):
     try:
-        dt = datetime.strptime(f"2026 {value}", "%Y %b %d %H:%M:%S")
+        dt = datetime.strptime(
+            f"2026 {value}",
+            "%Y %b %d %H:%M:%S"
+        )
+        dt = dt.replace(tzinfo=timezone.utc)
         return dt.isoformat()
     except ValueError:
         return None

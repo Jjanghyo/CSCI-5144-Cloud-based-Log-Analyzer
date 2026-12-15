@@ -39,9 +39,28 @@ def scenarios(seed=5144,n=360):
     for i in range(n):
         source='controlled-'+str(i//250);ip=f'192.0.2.{i%250+1}'; key=(source,ip)
         # scenario type chosen before event generation; labels are separate.
-        kind=rng.choice(['normal','normal','mistakes','busy_shared_ip','brute_force','slow_attack','enumeration','compromise'])
+        kind = rng.choice([
+            'normal',
+            'normal',
+            'mistakes',
+            'busy_shared_ip',
+            'brute_force',
+            'slow_attack',
+            'enumeration',
+            'compromise',
+            'noisy_single_ip'
+        ])        
         labels[key]=kind in ('brute_force','slow_attack','enumeration','compromise');categories[key]=kind
-        k={'normal':0,'mistakes':rng.randint(1,4),'busy_shared_ip':rng.randint(3,12),'brute_force':rng.randint(4,15),'slow_attack':rng.randint(4,12),'enumeration':rng.randint(3,12),'compromise':rng.randint(2,10)}[kind]
+        k = {
+            'normal': 0,
+            'mistakes': rng.randint(1, 4),
+            'busy_shared_ip': rng.randint(3, 12),
+            'brute_force': rng.randint(4, 15),
+            'slow_attack': rng.randint(4, 12),
+            'enumeration': rng.randint(3, 12),
+            'compromise': rng.randint(2, 10),
+            'noisy_single_ip': rng.randint(3, 12)
+        }[kind]        
         step=rng.randint(80,220) if kind=='slow_attack' else rng.randint(5,70)
         user='account'+str(i)
         def event(j,status,username):

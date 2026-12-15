@@ -5,16 +5,22 @@
     "window_seconds": 300,
     "severity": "high"
   },
-  "username_enumeration": {
+  "password_spraying": {
     "enabled": true,
     "threshold": 5,
-    "window_seconds": 300,
+    "window_seconds": 600,
+    "severity": "high"
+  },
+  "distributed_attack": {
+    "enabled": true,
+    "threshold": 5,
+    "window_seconds": 600,
     "severity": "medium"
   },
   "success_after_failures": {
     "enabled": true,
-    "threshold": 5,
+    "threshold": 3,
     "window_seconds": 300,
-    "severity": "high"
+    "severity": "critical"
   }
 }

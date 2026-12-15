@@ -56,6 +56,28 @@ st.set_page_config(
     layout="wide"
 )
 
+def check_password():
+    import os
+    import streamlit as st
+
+    if st.session_state.get("authenticated"):
+        return True
+    st.title("Cloud Log Analyzer Login")
+    password = st.text_input(
+        "Password",
+        type="password"
+    )
+    if st.button("Login"):
+        if password == os.getenv("DASHBOARD_PASSWORD"):
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Incorrect password")
+    return False
+
+if not check_password():
+    st.stop()
+
 try:
     df = load_logs_from_s3()
     quarantine = load_logs_from_s3("quarantine/")
@@ -68,8 +90,10 @@ except Exception as e:
     st.stop()
 
 if df.empty:
-    st.warning("No logs found in S3.")
-    st.stop()
+    st.warning(
+        "No raw logs found in S3. "
+        "Validation and Threats pages are still available."
+    )
 
 st.sidebar.title("LOG ANALYZER")
 st.sidebar.caption("Cloud-based Log Analyzer & Monitoring")
@@ -86,8 +110,10 @@ page = st.sidebar.radio(
 st.title("Security Monitoring Dashboard")
 st.caption("Monitor authentication logs and suspicious activities")
 
-if page == "Overview":
+if page in ("Overview", "Log Explorer") and df.empty:
+    st.info("There are no raw logs available to display.")
 
+elif page == "Overview":
     total_logs = len(df)
     successful = (df["status"] == "success").sum()
     failed = (df["status"] == "failure").sum()
@@ -95,13 +121,13 @@ if page == "Overview":
 
     st.subheader("System Overview")
 
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3, col4, col5 = st.columns(5)
 
     col1.metric("Total Logs", total_logs)
     col2.metric("Successful Logins", successful)
     col3.metric("Failed Logins", failed)
     col4.metric("Unknown Logins", unknown)
-    col4.metric("Invalid Logs", "See Validation")
+    col5.metric("Invalid Logs", len(quarantine))
 
     st.divider()
 
@@ -114,8 +140,12 @@ if page == "Overview":
 
     with right:
         st.subheader("Recent Activity")
+        recent = df.sort_values(
+            "timestamp",
+            ascending=False
+        ).head(50)
         st.dataframe(
-            df,
+            recent,
             use_container_width=True,
             hide_index=True
         )
@@ -146,7 +176,7 @@ elif page == "Validation":
 
     st.subheader("Log Validation")
     from lsa_final.dashboard_ext import validation_page
-    validation_page()
+    validation_page(quarantine)
 
 elif page == "Threats":
 
