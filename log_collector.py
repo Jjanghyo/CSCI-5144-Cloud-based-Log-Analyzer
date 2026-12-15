@@ -5,7 +5,7 @@ from pathlib import Path
 
 load_dotenv()
 
-file_path = Path("./data/server-01.jsonl")
+file_path = Path("./output/OpenSSH_2k.jsonl")
 logging.basicConfig(
     level=logging.INFO,
     handlers=[
@@ -15,8 +15,10 @@ logging.basicConfig(
     )
 logger = logging.getLogger(__name__)
 
-def write_logs(read_path, write_path):
-    with read_path.open("r", encoding="utf-8") as read_file, open(write_path, "w", encoding="utf-8") as write_file:
+def write_logs(read_path, write_path, quarantine_path):
+    with read_path.open("r", encoding="utf-8") as read_file, \
+            open(write_path, "w", encoding="utf-8") as write_file, \
+            open(quarantine_path, "w", encoding="utf-8") as quarantine_file:
         valid_count = 0
         invalid_count = 0
 
@@ -28,6 +30,10 @@ def write_logs(read_path, write_path):
 
                 if not is_valid:
                     logger.warning("Invalid log: %s", reason)
+                    quarantine_file.write(json.dumps({
+                        "raw_log": tmp,
+                        "reason": reason
+                    }) + "\n")
                     invalid_count += 1
                     continue
 
@@ -46,18 +52,31 @@ def validate_log(log):
     if not isinstance(log, dict):
         return False, "Record must be a JSON object"
 
-    if "username" not in log or not "status" in log:
+    if "username" not in log or "status" not in log:
         return False, "Missing required fields"
 
-    if log["status"] not in {"success", "failure"}:
+    if log["status"] not in {"success", "failure", "unknown"}:
         return False, "Invalid status"
 
-    if "timestamp" not in log:
-        return False, "Missing timestamp"
-    
+    if not isinstance(log.get("timestamp"), str):
+        return False, "Invalid timestamp"
+
+    try:
+        datetime.fromisoformat(log["timestamp"].replace("Z", "+00:00"))
+    except ValueError:
+        return False, "Invalid timestamp format"
+
     if "source_ip" not in log:
         return False, "Missing source_ip"
-    
+
+    if log["source_ip"] is not None:
+        import ipaddress
+
+        try:
+            ipaddress.ip_address(log["source_ip"])
+        except ValueError:
+            return False, "Invalid IP address"
+
     if "event_type" not in log:
         return False, "Missing event_type"
 
@@ -66,13 +85,13 @@ def validate_log(log):
 
     return True, ""
 
-def build_s3_key(filename):
+def build_s3_key(filename, prefix):
     now = datetime.now(timezone.utc)
     date_path = now.strftime("%Y/%m/%d")
 
-    return f"raw-logs/{date_path}/{Path(filename).stem}/{Path(filename).name}"
+    return f"{prefix}/{date_path}/{Path(filename).stem}/{Path(filename).name}"
 
-def upload_to_s3(file_path, filename):
+def upload_to_s3(file_path, filename, prefix):
     bucket_name = os.getenv("S3_BUCKET")
     region = os.getenv("AWS_DEFAULT_REGION", "us-east-2")
 
@@ -82,7 +101,7 @@ def upload_to_s3(file_path, filename):
 
     s3 = boto3.client("s3", region_name=region)
 
-    s3_key = build_s3_key(filename)
+    s3_key = build_s3_key(filename, prefix)
 
     try:
         s3.upload_file(
@@ -105,15 +124,24 @@ if __name__ == "__main__":
     invalids = 0
 
     for input_path in sorted(data.glob("*.jsonl")):
-        file_path = input_path
+        if not input_path.exists():
+            logger.warning("File not found: %s", input_path)
+            continue
+
         output_path = output_dir / input_path.name
-        valid_count, invalid_count = write_logs(file_path, output_path)
+        quarantine_path = Path("./output/quarantine") / input_path.name
+        quarantine_path.parent.mkdir(parents=True, exist_ok=True)
+
+        valid_count, invalid_count = write_logs(input_path, output_path, quarantine_path)
+
         valids += valid_count
         invalids += invalid_count
 
+        if invalid_count > 0:
+            upload_to_s3(quarantine_path, input_path.name, "quarantine")
         if valid_count > 0:
-            upload_to_s3(output_path, file_path.name)
+            upload_to_s3(output_path, input_path.name, "raw-logs")
         else:
-            logger.info("No valid logs to upload for %s.", file_path.name)
+            logger.info("No valid logs to upload for %s.", input_path.name)
 
     logger.info("Total valid logs: %d, Total invalid logs: %d", valids, invalids)

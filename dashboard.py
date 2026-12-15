@@ -86,6 +86,7 @@ if page == "Overview":
     total_logs = len(df)
     successful = (df["status"] == "success").sum()
     failed = (df["status"] == "failure").sum()
+    unknown = (df["status"] == "unknown").sum()
 
     st.subheader("System Overview")
 
@@ -94,6 +95,7 @@ if page == "Overview":
     col1.metric("Total Logs", total_logs)
     col2.metric("Successful Logins", successful)
     col3.metric("Failed Logins", failed)
+    col4.metric("Unknown Logins", unknown)
     col4.metric("Invalid Logs", 0)
 
     st.divider()
@@ -119,7 +121,7 @@ elif page == "Log Explorer":
 
     selected_status = st.selectbox(
         "Filter by status",
-        ["All", "success", "failure"]
+        ["All", "success", "failure", "unknown"]
     )
 
     filtered_df = df.copy()
