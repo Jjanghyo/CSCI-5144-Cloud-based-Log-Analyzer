@@ -1,4 +1,14 @@
 .venv/
+.venv313/
 .env
 output/
 *.log
+
+__pycache__/
+*.pyc
+
+data/public/
+lsa_runs/
+output/
+
+.streamlit/secrets.toml

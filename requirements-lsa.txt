@@ -1,0 +1,3 @@
+# Existing team's dependencies remain in requirements.txt.
+psutil>=5.9,<8
+matplotlib>=3.7,<4

@@ -22,7 +22,7 @@ def load_logs_from_s3():
 
     for page in paginator.paginate(
         Bucket=bucket_name,
-        Prefix="raw-logs/"
+        Prefix=os.getenv("LSA_LOG_PREFIX", "raw-logs/")
     ):
         for obj in page.get("Contents", []):
             key = obj["Key"]
@@ -96,7 +96,7 @@ if page == "Overview":
     col2.metric("Successful Logins", successful)
     col3.metric("Failed Logins", failed)
     col4.metric("Unknown Logins", unknown)
-    col4.metric("Invalid Logs", 0)
+    col4.metric("Invalid Logs", "See Validation")
 
     st.divider()
 
@@ -140,9 +140,11 @@ elif page == "Log Explorer":
 elif page == "Validation":
 
     st.subheader("Log Validation")
-    st.info("Validation details will be connected to the collector.")
+    from lsa_final.dashboard_ext import validation_page
+    validation_page()
 
 elif page == "Threats":
 
     st.subheader("Suspicious Activities")
-    st.info("Threat detection results will be connected here.")
+    from lsa_final.dashboard_ext import threats_page
+    threats_page(df)
