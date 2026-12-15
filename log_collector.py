@@ -42,6 +42,10 @@ def write_logs(read_path, write_path, quarantine_path):
 
             except json.JSONDecodeError as e:
                 logger.warning("Invalid JSON Decode: %s", e)
+                quarantine_file.write(json.dumps({
+                    "raw_log": line.strip()[:500],
+                    "reason": f"Invalid JSON: {e.msg}"
+                }) + "\n")
                 invalid_count += 1
                 continue
 
@@ -97,7 +101,7 @@ def upload_to_s3(file_path, filename, prefix):
 
     if not bucket_name:
         logger.error("S3_BUCKET environment variable is not set")
-        raise
+        raise RuntimeError("S3_BUCKET environment variable is not set")
 
     s3 = boto3.client("s3", region_name=region)
 
@@ -107,13 +111,14 @@ def upload_to_s3(file_path, filename, prefix):
         s3.upload_file(
             file_path,
             bucket_name,
-            s3_key
+            s3_key,
+            ExtraArgs={"ServerSideEncryption": "AES256"}
         )
         logger.info("Successfully uploaded to S3: %s", s3_key)
 
     except botocore.exceptions.ClientError as e:
         logger.error("Failed to upload file to S3")
-        raise
+        raise RuntimeError("Failed to upload file to S3")
 
 if __name__ == "__main__":
     data = Path("./data")

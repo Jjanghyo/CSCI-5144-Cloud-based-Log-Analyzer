@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 @st.cache_data(ttl=30)
-def load_logs_from_s3():
+def load_logs_from_s3(prefix="raw-logs/"):
     bucket_name = os.getenv("S3_BUCKET")
     region = os.getenv("AWS_DEFAULT_REGION", "us-east-2")
 
@@ -22,7 +22,7 @@ def load_logs_from_s3():
 
     for page in paginator.paginate(
         Bucket=bucket_name,
-        Prefix=os.getenv("LSA_LOG_PREFIX", "raw-logs/")
+        Prefix=prefix
     ):
         for obj in page.get("Contents", []):
             key = obj["Key"]
@@ -58,6 +58,11 @@ st.set_page_config(
 
 try:
     df = load_logs_from_s3()
+    quarantine = load_logs_from_s3("quarantine/")
+    alerts = load_logs_from_s3("alerts/")
+    if "raw_log" in quarantine.columns:
+        quarantine["raw_log"] = quarantine["raw_log"].apply(
+            lambda v: v if isinstance(v, str) else json.dumps(v))
 except Exception as e:
     st.error(f"Failed to load logs from S3: {e}")
     st.stop()
