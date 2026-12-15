@@ -1563,3 +1563,6 @@ INFO:__main__:Successfully finished: valid: 2000, invalid: 0
 INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
 INFO:__main__:Successfully uploaded to S3: raw-logs/2026/12/13/OpenSSH_2k/OpenSSH_2k.jsonl
 INFO:__main__:Total valid logs: 2000, Total invalid logs: 0
+INFO:log_collector:Successfully finished: valid: 2, invalid: 0
+INFO:log_collector:Successfully finished: valid: 2000, invalid: 0
+INFO:log_collector:Successfully finished: valid: 655147, invalid: 0
