@@ -1,4 +1,3 @@
-
 import boto3, os, json
 import streamlit as st
 import pandas as pd
@@ -179,7 +178,6 @@ elif page == "Validation":
     validation_page(quarantine)
 
 elif page == "Threats":
-
     st.subheader("Suspicious Activities")
     from lsa_final.dashboard_ext import threats_page
-    threats_page(df)
+    threats_page(df, alerts)

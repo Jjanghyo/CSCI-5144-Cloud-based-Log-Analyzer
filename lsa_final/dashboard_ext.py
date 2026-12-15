@@ -1,14 +1,14 @@
 """Plug into the team's existing Streamlit Validation and Threats views."""
 import json,os
+import streamlit as st
+import json
+import pandas as pd
+
 from pathlib import Path
 from .core import detect,load_rules
 from .team_adapter import auth_record
 
 def validation_page(quarantine):
-    import streamlit as st
-    import json
-    import pandas as pd
-    from pathlib import Path
 
     st.subheader("Public Log Validation")
     # Display actual quarantined records from S3.
@@ -72,9 +72,6 @@ def threats_page(df, alerts=None):
         )
     else:
         st.info("No previously stored alerts found in S3.")
-
-    import streamlit as st
-    import pandas as pd
     st.subheader('Configurable threat detection')
     st.caption('Batch analysis of selected stored logs. Alerts are suspicious patterns, not confirmed attacks.')
     sources=sorted(df['source_file'].dropna().unique()) if 'source_file' in df else []
