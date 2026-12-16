@@ -1,5 +1,4 @@
-
-import json
+import json, ipaddress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -24,7 +23,6 @@ def extract_ip(message):
             value = value.rstrip(":,")
 
             try:
-                import ipaddress
                 ipaddress.ip_address(value)
                 return value
             except ValueError:
