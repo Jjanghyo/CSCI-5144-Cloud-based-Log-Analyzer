@@ -1566,3 +1566,4 @@ INFO:__main__:Total valid logs: 2000, Total invalid logs: 0
 INFO:log_collector:Successfully finished: valid: 2, invalid: 0
 INFO:log_collector:Successfully finished: valid: 2000, invalid: 0
 INFO:log_collector:Successfully finished: valid: 655147, invalid: 0
+INFO:log_collector:Successfully finished: valid: 2, invalid: 0

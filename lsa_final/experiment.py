@@ -121,6 +121,27 @@ def scalability(a):
                 row=dict(workload_size=n,mode=mode,rep=rep,processed=len(valid),alerts=len(alerts),transfer_seconds=transfer,batch_seconds=total,batch_throughput_logs_sec=len(valid)/total,**metrics);results.append(row);csvout(ROOT/'results/experiment_3.csv',results);print(n,rep,mode,round(total,3),flush=True)
     metadata(ROOT/'results')
 
+def linux_ingestion(a):
+    from .linux_adapter import linux_ingest
+
+    stats = linux_ingest(
+        a.input,
+        a.output,
+        ROOT,
+        a.year
+    )
+
+    dump(ROOT / "linux_validation_summary.json", stats)
+
+    csvout(
+        ROOT / "results/experiment_linux.csv",
+        [stats]
+    )
+
+    metadata(ROOT / "results")
+
+    print(json.dumps(stats, indent=2))
+
 def tradeoffs(a):
     if a.repeats<1:raise ValueError('repeats must be positive')
     rows,labels,categories=scenarios(a.seed); keys={k for k,v in categories.items() if v not in ('enumeration','compromise')}; rows=[r for r in rows if (r['source'],r['source_ip']) in keys];labels={k:v for k,v in labels.items() if k in keys};results=[]
@@ -140,4 +161,10 @@ def main():
     q=sub.add_parser('scalability');q.add_argument('--input',default=str(DEFAULT));q.add_argument('--sizes',type=int,nargs='+',default=[1000,5000,10000,50000,100000,500000]);q.add_argument('--repeats',type=int,default=5);q.add_argument('--include-full',action='store_true');q.add_argument('--s3',action='store_true');q.add_argument('--rules',default='config/threat_rules.json');q.set_defaults(fn=scalability)
     q=sub.add_parser('tradeoffs');q.add_argument('--seed',type=int,default=3144);q.add_argument('--repeats',type=int,default=5);q.set_defaults(fn=tradeoffs)
     a=p.parse_args();a.fn(a)
+    q = sub.add_parser("linux-ingestion")
+    q.add_argument("--input", required=True)
+    q.add_argument("--output",default=str(ROOT / "linux_normalized.jsonl"))
+    q.add_argument("--year", type=int, default=2000)
+    q.set_defaults(fn=linux_ingestion)
+
 if __name__=='__main__': main()
